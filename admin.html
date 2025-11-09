@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AARPA — Painel ONG</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#3da06a;
+  --accent:#ffb347;
+  --text:#223;
+  --muted:#778;
+  --glass: rgba(255,255,255,0.6);
+  --card-bg:#fff;
+}
+*{box-sizing:border-box}
+body{font-family:Poppins,system-ui,Arial;margin:0;background:#f3f6f8;color:var(--text)}
+.header{background:#fff;border-bottom:1px solid rgba(0,0,0,0.06);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+.container{max-width:1100px;margin:20px auto;padding:0 20px}
+.top-actions{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.btn{padding:10px 12px;border-radius:10px;border:none;cursor:pointer;font-weight:700;transition:all .14s}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 6px 18px rgba(60,110,80,0.08)}
+.btn-outline{background:#fff;border:1px solid #e6eef1}
+.btn-sm{padding:7px 10px;font-size:13px;border-radius:8px}
+.panels{display:flex;gap:18px;align-items:flex-start}
+.left{flex:1}
+.right{width:320px;min-width:220px}
+.card{background:var(--card-bg);border-radius:14px;padding:16px;box-shadow:0 10px 30px rgba(20,30,60,0.06);margin-bottom:14px}
+.admin-tabs{display:flex;gap:8px;margin-bottom:12px}
+.admin-list .item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:#fff;margin-bottom:10px;box-shadow:0 6px 18px rgba(30,40,60,0.04)}
+.item img{width:72px;height:72px;object-fit:cover;border-radius:10px;background:#f6f8f9}
+.info{flex:1}
+.controls{display:flex;gap:8px}
+input,select,textarea{width:100%;padding:9px;border-radius:10px;border:1px solid #dfe7ea;margin-bottom:10px;font-size:14px}
+textarea{min-height:80px;resize:vertical}
+.modal, .confirm-modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:linear-gradient(rgba(6,10,20,0.45), rgba(6,10,20,0.45));z-index:200}
+.modal.open, .confirm-modal.open{display:flex}
+.modal-card{width:880px;max-width:96%;background:#fff;border-radius:14px;padding:18px;display:grid;grid-template-columns:1fr 360px;gap:14px;box-shadow:0 20px 60px rgba(20,30,60,0.25)}
+.preview{height:100%;background:#fafbfb;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden}
+.preview img{max-width:100%;max-height:100%;border-radius:8px}
+.small-note{color:#666;font-size:13px}
+.confirm-card{background:#fff;padding:18px;border-radius:12px;max-width:420px;width:92%;text-align:center;box-shadow:0 20px 60px rgba(20,30,60,0.12)}
+.header-muted{font-size:13px;color:var(--muted)}
+footer{padding:18px;text-align:center;color:#666;margin-top:18px}
+@media (max-width:900px){.modal-card{grid-template-columns:1fr} .panels{flex-direction:column} .right{width:100%}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand">
+    <div class="logo">AARPA</div>
+    <div>
+      <div style="font-weight:700">Painel Administrativo</div>
+      <div class="header-muted">Área restrita — protótipo local</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button class="btn btn-outline" id="backBtn">Voltar ao site</button>
+    <button class="btn btn-outline" id="logoutBtn">Sair</button>
+  </div>
+</div>
+
+<div class="container">
+  <!-- login -->
+  <div id="loginCard" class="card" style="max-width:480px;margin:26px auto">
+    <h3>Login — Área ONG</h3>
+    <p class="small-note">Senha de acesso (protótipo): <strong>1234</strong></p>
+    <input id="pw" type="password" placeholder="Digite a senha" />
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-outline" id="cancelLogin">Cancelar</button>
+      <button class="btn btn-primary" id="doLogin">Entrar</button>
+    </div>
+  </div>
+
+  <!-- admin area -->
+  <div id="adminArea" style="display:none">
+    <div class="top-actions">
+      <button class="btn btn-primary" id="btnCreateAnimal">Cadastrar Animal</button>
+      <button class="btn btn-primary" id="btnCreateVolunteer">Cadastrar Voluntário</button>
+      <button class="btn btn-primary" id="btnCreateEvent">Adicionar Evento</button>
+    </div>
+
+    <div class="card">
+      <div class="admin-tabs">
+        <button class="btn btn-sm btn-primary" data-tab="animals">Animais</button>
+        <button class="btn btn-sm btn-outline" data-tab="volunteers">Voluntários</button>
+        <button class="btn btn-sm btn-outline" data-tab="events">Eventos</button>
+      </div>
+
+      <div class="panels">
+        <div class="left">
+          <div id="animalsPanel" class="admin-list"></div>
+          <div id="volunteersPanel" class="admin-list" style="display:none"></div>
+          <div id="eventsPanel" class="admin-list" style="display:none"></div>
+        </div>
+
+        <div class="right">
+          <div class="card">
+            <h4>Resumo</h4>
+            <div id="summary"></div>
+          </div>
+          <div class="card">
+            <h4>Ajuda rápida</h4>
+            <div class="small-note">Use os botões acima para criar registros. Imagens são gravadas localmente (DataURL) e persistem no navegador.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal CRUD -->
+<div class="modal" id="modalCrud" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div>
+      <h3 id="modalTitle"></h3>
+      <div id="modalBody"></div>
+    </div>
+
+    <aside>
+      <div class="preview" id="imagePreviewWrap"><span class="small-note">Pré-visualização</span></div>
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn btn-outline" id="modalCancel">Cancelar</button>
+        <button class="btn btn-primary" id="saveBtn">Salvar</button>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Confirm delete -->
+<div class="confirm-modal" id="confirmModal" aria-hidden="true">
+  <div class="confirm-card" role="dialog" aria-modal="true">
+    <h3>Confirmação</h3>
+    <p id="confirmText">Deseja realmente excluir?</p>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:12px">
+      <button class="btn btn-outline" id="confirmCancel">Cancelar</button>
+      <button class="btn btn-primary" id="confirmYes">Sim, excluir</button>
+    </div>
+  </div>
+</div>
+
+<footer>© 2025 AARPA - Painel</footer>
+
+<script>
+/* storage keys */
+const KEY_ANIMALS = 'aarpa_animals_v1';
+const KEY_EVENTS = 'aarpa_events_v1';
+const KEY_VOLUNTEERS = 'aarpa_volunteers_v1';
+
+/* seed if empty */
+function seedIfEmpty(){
+  if(!localStorage.getItem(KEY_ANIMALS)){
+    const seed = [
+      {id:1,name:'Luna',species:'cat',age_label:'2 anos',size:'Pequeno',personality:'Dócil',status:'Disponível',img:'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=800&q=60',desc:'Vacinas em dia.'},
+      {id:2,name:'Thor',species:'dog',age_label:'3 anos',size:'Grande',personality:'Enérgico',status:'Disponível',img:'https://images.unsplash.com/photo-1517423440428-a5a00ad493e8?auto=format&fit=crop&w=900&q=60',desc:'Precisa de espaço.'}
+    ];
+    localStorage.setItem(KEY_ANIMALS, JSON.stringify(seed));
+  }
+  if(!localStorage.getItem(KEY_EVENTS)) localStorage.setItem(KEY_EVENTS, JSON.stringify([]));
+  if(!localStorage.getItem(KEY_VOLUNTEERS)) localStorage.setItem(KEY_VOLUNTEERS, JSON.stringify([]));
+}
+seedIfEmpty();
+
+/* helpers for localStorage */
+const getAnimals = ()=> JSON.parse(localStorage.getItem(KEY_ANIMALS) || '[]');
+const setAnimals = arr => { localStorage.setItem(KEY_ANIMALS, JSON.stringify(arr)); window.dispatchEvent(new Event('storage')); };
+const getEvents = ()=> JSON.parse(localStorage.getItem(KEY_EVENTS) || '[]');
+const setEvents = arr => { localStorage.setItem(KEY_EVENTS, JSON.stringify(arr)); window.dispatchEvent(new Event('storage')); };
+const getVols = ()=> JSON.parse(localStorage.getItem(KEY_VOLUNTEERS) || '[]');
+const setVols = arr => { localStorage.setItem(KEY_VOLUNTEERS, JSON.stringify(arr)); window.dispatchEvent(new Event('storage')); };
+
+/* DOM elements */
+const loginCard = document.getElementById('loginCard');
+const adminArea = document.getElementById('adminArea');
+const btnCreateAnimal = document.getElementById('btnCreateAnimal');
+const btnCreateVolunteer = document.getElementById('btnCreateVolunteer');
+const btnCreateEvent = document.getElementById('btnCreateEvent');
+const animalsPanel = document.getElementById('animalsPanel');
+const volunteersPanel = document.getElementById('volunteersPanel');
+const eventsPanel = document.getElementById('eventsPanel');
+const summaryDiv = document.getElementById('summary');
+
+const modal = document.getElementById('modalCrud');
+const modalTitle = document.getElementById('modalTitle');
+const modalBody = document.getElementById('modalBody');
+const imagePreviewWrap = document.getElementById('imagePreviewWrap');
+const modalCancel = document.getElementById('modalCancel');
+const saveBtn = document.getElementById('saveBtn');
+
+const confirmModal = document.getElementById('confirmModal');
+const confirmText = document.getElementById('confirmText');
+const confirmCancel = document.getElementById('confirmCancel');
+const confirmYes = document.getElementById('confirmYes');
+
+/* login logic */
+document.getElementById('doLogin').addEventListener('click', ()=>{
+  const pw = document.getElementById('pw').value.trim();
+  if(pw === '1234'){
+    loginCard.style.display = 'none';
+    adminArea.style.display = 'block';
+    renderAll();
+  } else {
+    alert('Senha incorreta');
+  }
+});
+document.getElementById('cancelLogin').addEventListener('click', ()=> location.href='index.html');
+document.getElementById('backBtn').addEventListener('click', ()=> location.href='index.html');
+document.getElementById('logoutBtn').addEventListener('click', ()=>{
+  adminArea.style.display = 'none';
+  loginCard.style.display = 'block';
+  document.getElementById('pw').value = '';
+});
+
+/* tab switching */
+document.querySelectorAll('.admin-tabs button').forEach(btn=>{
+  btn.addEventListener('click', ()=> {
+    const tab = btn.dataset.tab;
+    switchTab(tab);
+    // visual
+    document.querySelectorAll('.admin-tabs button').forEach(b=>{
+      b.classList.remove('btn-primary');
+      b.classList.add('btn-outline');
+    });
+    btn.classList.remove('btn-outline');
+    btn.classList.add('btn-primary');
+  });
+});
+function switchTab(tab){
+  animalsPanel.style.display = (tab==='animals') ? '' : 'none';
+  volunteersPanel.style.display = (tab==='volunteers') ? '' : 'none';
+  eventsPanel.style.display = (tab==='events') ? '' : 'none';
+}
+
+/* renderers */
+function renderAll(){
+  renderAnimals();
+  renderVolunteers();
+  renderEvents();
+  updateSummary();
+  // default active tab button visuals
+  const firstBtn = document.querySelector('.admin-tabs button[data-tab="animals"]');
+  if(firstBtn){
+    document.querySelectorAll('.admin-tabs button').forEach(b=>{b.classList.remove('btn-primary');b.classList.add('btn-outline')});
+    firstBtn.classList.remove('btn-outline'); firstBtn.classList.add('btn-primary');
+  }
+  switchTab('animals');
+}
+function renderAnimals(){
+  animalsPanel.innerHTML = '';
+  const arr = getAnimals();
+  arr.forEach((a,i)=>{
+    const el = document.createElement('div'); el.className='item';
+    el.innerHTML = `
+      <img src="${a.img||''}" alt="">
+      <div class="info">
+        <strong>${a.name}</strong>
+        <div style="color:#666">${a.species} • ${a.age_label} • ${a.size}</div>
+        <div style="margin-top:8px">
+          <select onchange="changeStatus(${i}, this.value)">
+            <option value="Disponível" ${a.status==='Disponível'?'selected':''}>Disponível</option>
+            <option value="Adotado" ${a.status==='Adotado'?'selected':''}>Adotado</option>
+          </select>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn btn-sm btn-primary" data-action="edit" data-type="animal" data-index="${i}">Editar</button>
+        <button class="btn btn-sm btn-outline" data-action="del" data-type="animal" data-index="${i}">Excluir</button>
+      </div>
+    `;
+    animalsPanel.appendChild(el);
+  });
+  // wire buttons
+  animalsPanel.querySelectorAll('[data-action]').forEach(btn=>{
+    btn.onclick = e => handleRowAction(e.target);
+  });
+}
+function renderVolunteers(){
+  volunteersPanel.innerHTML = '';
+  const arr = getVols();
+  arr.forEach((v,i)=>{
+    const el = document.createElement('div'); el.className='item';
+    el.innerHTML = `
+      <img src="${v.img||''}" alt="">
+      <div class="info">
+        <strong>${v.name}</strong>
+        <div style="color:#666">${v.age||''} anos • ${v.city||''}</div>
+        <div style="margin-top:6px;color:#444">${v.info||''}</div>
+      </div>
+      <div class="controls">
+        <button class="btn btn-sm btn-primary" data-action="edit" data-type="volunteer" data-index="${i}">Editar</button>
+        <button class="btn btn-sm btn-outline" data-action="del" data-type="volunteer" data-index="${i}">Excluir</button>
+      </div>
+    `;
+    volunteersPanel.appendChild(el);
+  });
+  volunteersPanel.querySelectorAll('[data-action]').forEach(btn=>{
+    btn.onclick = e => handleRowAction(e.target);
+  });
+}
+function renderEvents(){
+  eventsPanel.innerHTML = '';
+  const arr = getEvents();
+  arr.forEach((ev,i)=>{
+    const el = document.createElement('div'); el.className='item';
+    el.innerHTML = `
+      <div class="info">
+        <strong>${ev.title}</strong>
+        <div style="color:#666">${ev.date||''}</div>
+        <div style="margin-top:6px">${ev.desc||''}</div>
+      </div>
+      <div class="controls">
+        <button class="btn btn-sm btn-primary" data-action="edit" data-type="event" data-index="${i}">Editar</button>
+        <button class="btn btn-sm btn-outline" data-action="del" data-type="event" data-index="${i}">Excluir</button>
+      </div>
+    `;
+    eventsPanel.appendChild(el);
+  });
+  eventsPanel.querySelectorAll('[data-action]').forEach(btn=>{
+    btn.onclick = e => handleRowAction(e.target);
+  });
+}
+function updateSummary(){
+  const animals = getAnimals(), events = getEvents(), vols = getVols();
+  summaryDiv.innerHTML = `<div>Animais: <strong>${animals.length}</strong></div>
+                         <div>Voluntários: <strong>${vols.length}</strong></div>
+                         <div>Eventos: <strong>${events.length}</strong></div>`;
+}
+
+/* row buttons handler */
+function handleRowAction(target){
+  const type = target.dataset.type;
+  const action = target.dataset.action;
+  const idx = Number(target.dataset.index);
+  if(action === 'edit') openModalEdit(type, idx);
+  if(action === 'del') confirmDelete(type, idx);
+}
+
+/* status change */
+window.changeStatus = (i, value) => {
+  const arr = getAnimals();
+  arr[i].status = value;
+  setAnimals(arr);
+  renderAnimals();
+};
+
+/* modal state */
+let modalState = { type:null, index:null, imageData:null };
+
+/* open create */
+function openModalCreate(type){
+  modalState = { type, index: null, imageData: null };
+  buildForm(type, null);
+  showModal();
+}
+function openModalEdit(type, index){
+  modalState = { type, index, imageData: null };
+  buildForm(type, index);
+  showModal();
+}
+window.openModalCreate = openModalCreate;
+window.openModalEdit = openModalEdit;
+
+/* build dynamic form */
+function buildForm(type, index){
+  modalBody.innerHTML = '';
+  imagePreviewWrap.innerHTML = '<span class="small-note">Pré-visualização</span>';
+  modalTitle.textContent = (index===null?'Novo ':'Editar ') + (type==='animal'?'Animal': type==='volunteer'?'Voluntário':'Evento');
+
+  let data = {};
+  if(index !== null){
+    if(type==='animal') data = getAnimals()[index]||{};
+    if(type==='volunteer') data = getVols()[index]||{};
+    if(type==='event') data = getEvents()[index]||{};
+  }
+
+  if(type==='animal'){
+    modalBody.innerHTML = `
+      <input id="m_name" placeholder="Nome" value="${escapeHtml(data.name||'')}" />
+      <input id="m_species" placeholder="Espécie (dog/cat)" value="${escapeHtml(data.species||'')}" />
+      <input id="m_age" placeholder="Idade" value="${escapeHtml(data.age_label||'')}" />
+      <input id="m_size" placeholder="Porte (Pequeno/Médio/Grande)" value="${escapeHtml(data.size||'')}" />
+      <select id="m_status"><option value="Disponível">Disponível</option><option value="Adotado">Adotado</option></select>
+      <textarea id="m_personality" placeholder="Personalidade">${escapeHtml(data.personality||'')}</textarea>
+      <input id="m_file" type="file" accept="image/*" />
+      <textarea id="m_desc" placeholder="Descrição">${escapeHtml(data.desc||'')}</textarea>
+    `;
+    if(data.status) setTimeout(()=> document.getElementById('m_status').value = data.status, 0);
+    if(data.img){
+      modalState.imageData = data.img;
+      imagePreviewWrap.innerHTML = `<img src="${data.img}" alt="preview">`;
+    }
+    // attach handler after element exists
+    setTimeout(()=> {
+      const f = document.getElementById('m_file');
+      if(f) f.onchange = handleFilePreview;
+    }, 0);
+  } else if(type==='volunteer'){
+    modalBody.innerHTML = `
+      <input id="m_name" placeholder="Nome" value="${escapeHtml(data.name||'')}" />
+      <input id="m_age" placeholder="Idade" value="${escapeHtml(data.age||'')}" />
+      <input id="m_city" placeholder="Cidade" value="${escapeHtml(data.city||'')}" />
+      <textarea id="m_info" placeholder="Informações">${escapeHtml(data.info||'')}</textarea>
+      <input id="m_file" type="file" accept="image/*" />
+    `;
+    if(data.img){ modalState.imageData = data.img; imagePreviewWrap.innerHTML = `<img src="${data.img}" alt="preview">`; }
+    setTimeout(()=> { const f=document.getElementById('m_file'); if(f) f.onchange = handleFilePreview; }, 0);
+  } else { // event
+    modalBody.innerHTML = `
+      <input id="m_title" placeholder="Título" value="${escapeHtml(data.title||'')}" />
+      <input id="m_date" placeholder="Data" value="${escapeHtml(data.date||'')}" />
+      <textarea id="m_desc" placeholder="Descrição">${escapeHtml(data.desc||'')}</textarea>
+      <input id="m_file" type="file" accept="image/*" />
+    `;
+    if(data.img){ modalState.imageData = data.img; imagePreviewWrap.innerHTML = `<img src="${data.img}" alt="preview">`; }
+    setTimeout(()=> { const f=document.getElementById('m_file'); if(f) f.onchange = handleFilePreview; }, 0);
+  }
+}
+
+/* file handler + preview */
+function handleFilePreview(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    modalState.imageData = ev.target.result;
+    imagePreviewWrap.innerHTML = `<img src="${ev.target.result}" alt="preview">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* open/close modal helpers */
+function showModal(){ modal.classList.add('open'); modal.setAttribute('aria-hidden','false'); }
+function closeModal(){ modal.classList.remove('open'); modal.setAttribute('aria-hidden','true'); modalBody.innerHTML=''; imagePreviewWrap.innerHTML = '<span class="small-note">Pré-visualização</span>'; modalState = {type:null,index:null,imageData:null}; }
+
+/* save button */
+saveBtn.addEventListener('click', ()=>{
+  const { type, index, imageData } = modalState;
+  if(type === 'animal'){
+    const name = (document.getElementById('m_name')||{}).value || '';
+    if(!name.trim()){ alert('Nome é obrigatório'); return; }
+    const obj = {
+      id: index===null ? Date.now() : getAnimals()[index].id,
+      name: name.trim(),
+      species: (document.getElementById('m_species')||{}).value.trim(),
+      age_label: (document.getElementById('m_age')||{}).value.trim(),
+      size: (document.getElementById('m_size')||{}).value.trim(),
+      status: (document.getElementById('m_status')||{}).value,
+      personality: (document.getElementById('m_personality')||{}).value.trim(),
+      img: imageData || '',
+      desc: (document.getElementById('m_desc')||{}).value.trim()
+    };
+    const arr = getAnimals();
+    if(index === null) arr.push(obj); else arr[index] = obj;
+    setAnimals(arr);
+  } else if(type === 'volunteer'){
+    const name = (document.getElementById('m_name')||{}).value || '';
+    if(!name.trim()){ alert('Nome é obrigatório'); return; }
+    const obj = {
+      id: index===null ? Date.now() : getVols()[index].id,
+      name: name.trim(),
+      age: (document.getElementById('m_age')||{}).value.trim(),
+      city: (document.getElementById('m_city')||{}).value.trim(),
+      info: (document.getElementById('m_info')||{}).value.trim(),
+      img: imageData || ''
+    };
+    const arr = getVols();
+    if(index === null) arr.push(obj); else arr[index] = obj;
+    setVols(arr);
+  } else if(type === 'event'){
+    const title = (document.getElementById('m_title')||{}).value || '';
+    if(!title.trim()){ alert('Título é obrigatório'); return; }
+    const obj = {
+      id: index===null ? Date.now() : getEvents()[index].id,
+      title: title.trim(),
+      date: (document.getElementById('m_date')||{}).value.trim(),
+      desc: (document.getElementById('m_desc')||{}).value.trim(),
+      img: imageData || ''
+    };
+    const arr = getEvents();
+    if(index === null) arr.push(obj); else arr[index] = obj;
+    setEvents(arr);
+  }
+  closeModal();
+  renderAll();
+});
+
+/* modal cancel */
+modalCancel.addEventListener('click', closeModal);
+modal.addEventListener('click', (e)=> { if(e.target === modal) closeModal(); });
+
+/* confirm delete modal */
+let pendingDelete = null;
+function confirmDelete(type, index){
+  pendingDelete = { type, index };
+  confirmText.textContent = `Deseja realmente excluir este ${type==='animal'?'animal':type==='volunteer'?'voluntário':'evento'}? Esta ação não pode ser desfeita.`;
+  confirmModal.classList.add('open');
+  confirmModal.setAttribute('aria-hidden','false');
+}
+confirmCancel.addEventListener('click', ()=> { pendingDelete = null; confirmModal.classList.remove('open'); confirmModal.setAttribute('aria-hidden','true'); });
+confirmYes.addEventListener('click', ()=>{
+  if(!pendingDelete) return;
+  const { type, index } = pendingDelete;
+  if(type === 'animal'){
+    const arr = getAnimals(); arr.splice(index,1); setAnimals(arr);
+  } else if(type === 'volunteer'){
+    const arr = getVols(); arr.splice(index,1); setVols(arr);
+  } else if(type === 'event'){
+    const arr = getEvents(); arr.splice(index,1); setEvents(arr);
+  }
+  pendingDelete = null;
+  confirmModal.classList.remove('open');
+  confirmModal.setAttribute('aria-hidden','true');
+  renderAll();
+});
+confirmModal.addEventListener('click', (e)=> { if(e.target === confirmModal){ pendingDelete = null; confirmModal.classList.remove('open'); confirmModal.setAttribute('aria-hidden','true'); }});
+
+/* top create buttons */
+btnCreateAnimal.addEventListener('click', ()=> openModalCreate('animal'));
+btnCreateVolunteer.addEventListener('click', ()=> openModalCreate('volunteer'));
+btnCreateEvent.addEventListener('click', ()=> openModalCreate('event'));
+
+/* expose inline handlers (for selects) */
+window.changeStatus = window.changeStatus;
+
+/* utility: escape html for values inserted into inputs */
+function escapeHtml(str){
+  return String(str||'')
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#039;');
+}
+
+/* react to changes from other tabs (public page) */
+window.addEventListener('storage', ()=> {
+  // refresh lists if admin area open
+  if(adminArea.style.display !== 'none') renderAll();
+});
+
+/* initial state: keep login visible */
+loginCard.style.display = 'block';
+adminArea.style.display = 'none';
+</script>
+</body>
+</html>
